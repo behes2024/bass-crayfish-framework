@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dissertation Framework — Alkinani 2025</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f1a14;
+    --parchment: #f4f0e6;
+    --river: #2a6b8a;
+    --river-light: #4a9bbf;
+    --river-pale: #d0eaf5;
+    --moss: #3d6b3f;
+    --moss-light: #6a9f6c;
+    --moss-pale: #d8edd9;
+    --amber: #b8610a;
+    --amber-light: #e8892a;
+    --amber-pale: #fdebd6;
+    --stone: #6b6352;
+    --stone-light: #9b937e;
+    --stone-pale: #ede9e0;
+    --ch1: var(--river);
+    --ch2: var(--moss);
+    --ch3: var(--amber);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--parchment);
+    color: var(--ink);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Subtle paper texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 3rem 2rem 6rem; }
+
+  /* Header */
+  header { text-align: center; margin-bottom: 4rem; }
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--stone);
+    margin-bottom: 1rem;
+  }
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.5rem, 3.5vw, 2.4rem);
+    font-weight: 400;
+    line-height: 1.3;
+    max-width: 700px;
+    margin: 0 auto 0.6rem;
+    color: var(--ink);
+  }
+  h1 em { font-style: italic; color: var(--river); }
+  .subtitle {
+    font-size: 0.8rem;
+    color: var(--stone);
+    letter-spacing: 0.05em;
+    margin-top: 0.5rem;
+  }
+
+  /* Divider rule */
+  .rule {
+    width: 60px; height: 1px;
+    background: var(--stone-light);
+    margin: 2rem auto;
+  }
+
+  /* SECTION LABELS */
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--stone);
+    margin-bottom: 1rem;
+    text-align: center;
+  }
+
+  /* ── SPECIES BANNER ── */
+  .species-row {
+    display: grid;
+    grid-template-columns: 1fr 60px 1fr 60px 1fr;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 3.5rem;
+    animation: fadeUp 0.6s ease both;
+  }
+  .species-card {
+    border: 1px solid;
+    border-radius: 4px;
+    padding: 1rem 1.2rem;
+    text-align: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: default;
+  }
+  .species-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+  .species-card.native { border-color: var(--moss); background: var(--moss-pale); }
+  .species-card.nonnative-bass { border-color: var(--river); background: var(--river-pale); }
+  .species-card.nonnative-ring { border-color: var(--amber); background: var(--amber-pale); }
+
+  .species-icon { font-size: 2rem; margin-bottom: 0.4rem; }
+  .species-status {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+  .native .species-status { color: var(--moss); }
+  .nonnative-bass .species-status { color: var(--river); }
+  .nonnative-ring .species-status { color: var(--amber); }
+
+  .species-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .species-sci {
+    font-style: italic;
+    font-size: 0.7rem;
+    color: var(--stone);
+    margin-top: 0.2rem;
+  }
+
+  .arrow-connector {
+    text-align: center;
+    font-size: 1.4rem;
+    color: var(--stone-light);
+    user-select: none;
+  }
+
+  /* ── HYPOTHESES ── */
+  .hyp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 3.5rem;
+  }
+  .hyp-card {
+    border: 1px solid var(--stone-light);
+    border-radius: 4px;
+    padding: 1.2rem;
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.5s ease both;
+  }
+  .hyp-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .hyp-card.erh::before { background: var(--river); }
+  .hyp-card.nph::before { background: var(--moss); }
+  .hyp-card.imh::before { background: var(--amber); }
+
+  .hyp-card:hover, .hyp-card.active {
+    border-color: var(--ink);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+  }
+  .hyp-card.active { background: var(--ink); color: var(--parchment); }
+  .hyp-card.active .hyp-abbr { color: var(--parchment); opacity: 0.5; }
+  .hyp-card.active .hyp-desc { color: var(--parchment); opacity: 0.75; }
+  .hyp-card.active .hyp-tag { background: rgba(255,255,255,0.15); color: var(--parchment); }
+
+  .hyp-abbr {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--stone);
+    margin-bottom: 0.5rem;
+  }
+  .hyp-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+  }
+  .hyp-desc {
+    font-size: 0.75rem;
+    color: var(--stone);
+    line-height: 1.6;
+    margin-bottom: 0.7rem;
+  }
+  .hyp-tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    padding: 0.2rem 0.5rem;
+    border-radius: 2px;
+    background: var(--stone-pale);
+    color: var(--stone);
+    text-transform: uppercase;
+  }
+
+  /* ── DETAIL PANEL ── */
+  .detail-panel {
+    border: 1px solid var(--ink);
+    border-radius: 4px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 3.5rem;
+    background: white;
+    min-height: 100px;
+    transition: all 0.3s;
+    display: none;
+    animation: panelIn 0.3s ease both;
+  }
+  .detail-panel.visible { display: block; }
+  @keyframes panelIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .detail-header {
+    display: flex; align-items: baseline; gap: 1rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--stone-pale);
+  }
+  .detail-hyp-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+  .detail-hyp-abbr {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--stone);
+    letter-spacing: 0.15em;
+  }
+  .detail-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    font-size: 0.8rem;
+    line-height: 1.7;
+  }
+  .detail-col-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--stone);
+    margin-bottom: 0.4rem;
+  }
+  .detail-col ul { list-style: none; }
+  .detail-col ul li {
+    padding: 0.2rem 0 0.2rem 1rem;
+    position: relative;
+    color: var(--ink);
+  }
+  .detail-col ul li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--stone-light);
+    font-size: 0.75rem;
+  }
+
+  /* ── CHAPTERS ── */
+  .chapters-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 3.5rem;
+  }
+
+  .chapter-card {
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid;
+    animation: fadeUp 0.6s ease both;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .chapter-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+  .chapter-card.ch1 { border-color: var(--river); }
+  .chapter-card.ch2 { border-color: var(--moss); animation-delay: 0.1s; }
+  .chapter-card.ch3 { border-color: var(--amber); animation-delay: 0.2s; }
+
+  .ch-header {
+    padding: 0.8rem 1rem;
+    color: white;
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .ch1 .ch-header { background: var(--river); }
+  .ch2 .ch-header { background: var(--moss); }
+  .ch3 .ch-header { background: var(--amber); }
+
+  .ch-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    opacity: 0.8;
+  }
+  .ch-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .ch-body { background: white; padding: 1rem; }
+
+  .ch-method {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.5rem;
+    border-radius: 2px;
+    margin-bottom: 0.7rem;
+    display: inline-block;
+  }
+  .ch1 .ch-method { background: var(--river-pale); color: var(--river); }
+  .ch2 .ch-method { background: var(--moss-pale); color: var(--moss); }
+  .ch3 .ch-method { background: var(--amber-pale); color: var(--amber); }
+
+  .ch-metrics {
+    list-style: none;
+    font-size: 0.73rem;
+    line-height: 1.8;
+    color: var(--ink);
+  }
+  .ch-metrics li { padding-left: 0.8rem; position: relative; }
+  .ch-metrics li::before {
+    content: '·';
+    position: absolute;
+    left: 0;
+    color: var(--stone-light);
+    font-size: 1rem;
+  }
+
+  .ch-hyps {
+    margin-top: 0.8rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--stone-pale);
+  }
+  .ch-hyps-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--stone);
+    margin-bottom: 0.4rem;
+  }
+  .ch-hyp-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .ch-hyp-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    padding: 0.15rem 0.4rem;
+    border-radius: 2px;
+    color: white;
+    text-transform: uppercase;
+  }
+  .tag-erh { background: var(--river); }
+  .tag-nph { background: var(--moss); }
+  .tag-imh { background: var(--amber); }
+
+  /* ── OUTCOMES TABLE ── */
+  .outcomes-section { margin-bottom: 3.5rem; }
+
+  .outcome-matrix {
+    border: 1px solid var(--stone-light);
+    border-radius: 4px;
+    overflow: hidden;
+    font-size: 0.75rem;
+  }
+  .matrix-header {
+    display: grid;
+    grid-template-columns: 180px 1fr 1fr;
+    background: var(--ink);
+    color: var(--parchment);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .matrix-header div, .matrix-row div {
+    padding: 0.7rem 1rem;
+    border-right: 1px solid rgba(255,255,255,0.1);
+  }
+  .matrix-header div:last-child, .matrix-row div:last-child { border-right: none; }
+
+  .matrix-row {
+    display: grid;
+    grid-template-columns: 180px 1fr 1fr;
+    border-top: 1px solid var(--stone-pale);
+    transition: background 0.15s;
+  }
+  .matrix-row:hover { background: var(--stone-pale); }
+  .matrix-row .scenario {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .matrix-row .implication { color: var(--stone); line-height: 1.6; }
+
+  .outcome-tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    padding: 0.15rem 0.4rem;
+    border-radius: 2px;
+    text-transform: uppercase;
+    margin-top: 0.3rem;
+  }
+  .tag-suppression { background: var(--river-pale); color: var(--river); }
+  .tag-meltdown { background: var(--amber-pale); color: var(--amber); }
+  .tag-resistance { background: var(--moss-pale); color: var(--moss); }
+
+  /* ── STUDY SITES ── */
+  .sites-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 3.5rem;
+  }
+  .site-card {
+    border: 1px solid var(--stone-light);
+    border-radius: 4px;
+    padding: 1.2rem;
+    background: white;
+    transition: transform 0.2s;
+  }
+  .site-card:hover { transform: translateY(-2px); }
+  .site-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+  }
+  .site-detail {
+    font-size: 0.73rem;
+    color: var(--stone);
+    line-height: 1.7;
+  }
+  .site-species {
+    margin-top: 0.7rem;
+    display: flex; flex-wrap: wrap; gap: 0.3rem;
+  }
+  .site-sp-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.55rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 2px;
+    letter-spacing: 0.08em;
+  }
+  .sp-native { background: var(--moss-pale); color: var(--moss); }
+  .sp-nonnative { background: var(--amber-pale); color: var(--amber); }
+
+  /* ── FLOW DIAGRAM ── */
+  .flow-section { margin-bottom: 3.5rem; }
+
+  .flow-diagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 1rem 0;
+  }
+  .flow-node {
+    text-align: center;
+    min-width: 120px;
+    flex-shrink: 0;
+  }
+  .flow-bubble {
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    margin: 0 auto 0.5rem;
+    border: 2px solid;
+    transition: transform 0.2s;
+    cursor: default;
+  }
+  .flow-bubble:hover { transform: scale(1.05); }
+  .flow-bubble.f1 { border-color: var(--river); background: var(--river-pale); }
+  .flow-bubble.f2 { border-color: var(--moss); background: var(--moss-pale); }
+  .flow-bubble.f3 { border-color: var(--amber); background: var(--amber-pale); }
+  .flow-bubble.outcome-a { border-color: var(--river); background: var(--river); color: white; }
+  .flow-bubble.outcome-b { border-color: var(--amber); background: var(--amber); color: white; }
+
+  .flow-bubble-icon { font-size: 1.6rem; }
+  .flow-bubble-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 0.2rem;
+    color: var(--stone);
+  }
+  .flow-bubble.outcome-a .flow-bubble-label,
+  .flow-bubble.outcome-b .flow-bubble-label { color: rgba(255,255,255,0.8); }
+
+  .flow-node-label {
+    font-size: 0.7rem;
+    line-height: 1.4;
+    color: var(--stone);
+    max-width: 110px;
+    margin: 0 auto;
+  }
+  .flow-arrow {
+    font-size: 1.2rem;
+    color: var(--stone-light);
+    margin: 0 0.3rem;
+    flex-shrink: 0;
+    margin-bottom: 2rem;
+  }
+  .flow-branch {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+  .flow-branch-arrow {
+    display: flex; align-items: center; gap: 0.3rem;
+    font-size: 0.6rem; color: var(--stone);
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    color: var(--stone-light);
+    margin-top: 4rem;
+    text-transform: uppercase;
+  }
+
+  /* Responsive */
+  @media (max-width: 700px) {
+    .hyp-grid, .chapters-grid { grid-template-columns: 1fr; }
+    .sites-row { grid-template-columns: 1fr; }
+    .species-row { grid-template-columns: 1fr; }
+    .arrow-connector { display: none; }
+    .detail-body { grid-template-columns: 1fr; }
+    .matrix-header, .matrix-row { grid-template-columns: 100px 1fr 1fr; }
+    .flow-diagram { flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); margin: 0 auto; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <header>
+    <div class="eyebrow">Oregon State University · Fisheries & Wildlife · Alkinani 2025</div>
+    <h1>Ecological Interactions Among <em>Non-native Smallmouth Bass</em>, Native &amp; Introduced Crayfishes in Oregon Rivers</h1>
+    <div class="subtitle">Dissertation Conceptual Framework · Interactive Reference</div>
+    <div class="rule"></div>
+  </header>
+
+  <!-- SPECIES BANNER -->
+  <div class="section-label">Study Species</div>
+  <div class="species-row">
+    <div class="species-card nonnative-bass">
+      <div class="species-icon">🐟</div>
+      <div class="species-status">Non-Native · Predator</div>
+      <div class="species-name">Smallmouth Bass</div>
+      <div class="species-sci">Micropterus dolomieu</div>
+    </div>
+    <div class="arrow-connector">⟷</div>
+    <div class="species-card native">
+      <div class="species-icon">🦞</div>
+      <div class="species-status">Native · Prey</div>
+      <div class="species-name">Signal Crayfish</div>
+      <div class="species-sci">Pacifastacus leniusculus</div>
+    </div>
+    <div class="arrow-connector">⟷</div>
+    <div class="species-card nonnative-ring">
+      <div class="species-icon">🦀</div>
+      <div class="species-status">Non-Native · Prey</div>
+      <div class="species-name">Ringed Crayfish</div>
+      <div class="species-sci">Faxonius neglectus</div>
+    </div>
+  </div>
+
+  <!-- STUDY SITES -->
+  <div class="section-label">Study Systems — Oregon, USA</div>
+  <div class="sites-row">
+    <div class="site-card">
+      <div class="site-name">Willamette River Basin</div>
+      <div class="site-detail">Large, low-gradient mainstem. Agricultural and urban landscape. Dominated by native Signal Crayfish; Ringed Crayfish only localized in upstream sub-basins.</div>
+      <div class="site-species">
+        <span class="site-sp-tag sp-native">Signal Crayfish</span>
+        <span class="site-sp-tag sp-nonnative">Ringed (localized)</span>
+      </div>
+    </div>
+    <div class="site-card">
+      <div class="site-name">Umpqua River Basin</div>
+      <div class="site-detail">Cooler, steeper, geomorphically heterogeneous. Mixed assemblage. Provides thermal heterogeneity (cold ≤18°C / warm ≥21°C) essential for thermal stratification design.</div>
+      <div class="site-species">
+        <span class="site-sp-tag sp-native">Signal Crayfish</span>
+        <span class="site-sp-tag sp-nonnative">Ringed Crayfish</span>
+        <span class="site-sp-tag sp-nonnative">Red Swamp Crayfish</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- HYPOTHESES -->
+  <div class="section-label">Invasion Hypotheses Tested — Click to Expand</div>
+  <div class="hyp-grid">
+    <div class="hyp-card erh" onclick="toggleHyp('erh')">
+      <div class="hyp-abbr">ERH</div>
+      <div class="hyp-name">Enemy Release Hypothesis</div>
+      <div class="hyp-desc">Invaders experience reduced predator, parasite, and pathogen pressure in introduced range — enabling population growth and spread.</div>
+      <span class="hyp-tag">Chapters 1 · 2</span>
+    </div>
+    <div class="hyp-card nph" onclick="toggleHyp('nph')">
+      <div class="hyp-abbr">NPH</div>
+      <div class="hyp-name">Naïve Prey Hypothesis</div>
+      <div class="hyp-desc">Native prey lack effective antipredator responses to novel predators, increasing vulnerability and altering refuge behavior.</div>
+      <span class="hyp-tag">Chapters 2 · 3</span>
+    </div>
+    <div class="hyp-card imh" onclick="toggleHyp('imh')">
+      <div class="hyp-abbr">IMH</div>
+      <div class="hyp-name">Invasional Meltdown Hypothesis</div>
+      <div class="hyp-desc">Positive interactions among invaders — facilitation or habitat modification — amplify establishment and ecosystem impacts.</div>
+      <span class="hyp-tag">Chapters 1 · 3</span>
+    </div>
+  </div>
+
+  <!-- DETAIL PANEL (populated by JS) -->
+  <div class="detail-panel" id="hyp-detail"></div>
+
+  <!-- CHAPTERS -->
+  <div class="section-label">Dissertation Chapters — Mechanistic Scaffold</div>
+  <div class="chapters-grid">
+    <!-- Chapter 1 -->
+    <div class="chapter-card ch1">
+      <div class="ch-header">
+        <div>
+          <div class="ch-num">Chapter 01 · Field</div>
+          <div class="ch-title">Trophic Ecology of Smallmouth Bass</div>
+        </div>
+      </div>
+      <div class="ch-body">
+        <span class="ch-method">Stomach Content Analysis</span>
+        <ul class="ch-metrics">
+          <li>Frequency of occurrence (F%)</li>
+          <li>Percent by records (%R)</li>
+          <li>Jacobs' D electivity index</li>
+          <li>NMDS + PERMANOVA ordination</li>
+          <li>Detection-corrected occupancy for prey availability</li>
+        </ul>
+        <div class="ch-hyps">
+          <div class="ch-hyps-label">Hypotheses Tested</div>
+          <div class="ch-hyp-tags">
+            <span class="ch-hyp-tag tag-erh">ERH</span>
+            <span class="ch-hyp-tag tag-imh">IMH</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Chapter 2 -->
+    <div class="chapter-card ch2">
+      <div class="ch-header">
+        <div>
+          <div class="ch-num">Chapter 02 · Laboratory</div>
+          <div class="ch-title">Predator–Prey Behavioral Trials</div>
+        </div>
+      </div>
+      <div class="ch-body">
+        <span class="ch-method">Controlled Tank Experiments</span>
+        <ul class="ch-metrics">
+          <li>Prey choice (Signal vs Ringed, binary)</li>
+          <li>Attack latency + handling time</li>
+          <li>Refuge occupancy duration</li>
+          <li>Temperature × Shelter 2×2 design</li>
+          <li>GLMM with Fish_ID random effect</li>
+        </ul>
+        <div class="ch-hyps">
+          <div class="ch-hyps-label">Hypotheses Tested</div>
+          <div class="ch-hyp-tags">
+            <span class="ch-hyp-tag tag-nph">NPH</span>
+            <span class="ch-hyp-tag tag-erh">ERH (OFT)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Chapter 3 -->
+    <div class="chapter-card ch3">
+      <div class="ch-header">
+        <div>
+          <div class="ch-num">Chapter 03 · Lab + Field</div>
+          <div class="ch-title">Crayfish Competition &amp; Thermal Context</div>
+        </div>
+      </div>
+      <div class="ch-body">
+        <span class="ch-method">Competition Trials + Thermal Gradients</span>
+        <ul class="ch-metrics">
+          <li>Shelter dominance outcome (binary)</li>
+          <li>Displacement events + aggression</li>
+          <li>Exposure under predator cue</li>
+          <li>Thermal preference (gradient device)</li>
+          <li>Binomial GLMM, Cox PH models</li>
+        </ul>
+        <div class="ch-hyps">
+          <div class="ch-hyps-label">Hypotheses Tested</div>
+          <div class="ch-hyp-tags">
+            <span class="ch-hyp-tag tag-nph">NPH</span>
+            <span class="ch-hyp-tag tag-imh">IMH</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DECISION FLOW -->
+  <div class="flow-section">
+    <div class="section-label">Interpretive Logic — What Do the Results Indicate?</div>
+    <div class="flow-diagram">
+      <div class="flow-node">
+        <div class="flow-bubble f1">
+          <div class="flow-bubble-icon">📋</div>
+          <div class="flow-bubble-label">Ch. 1 Diet</div>
+        </div>
+        <div class="flow-node-label">Ringed or Signal consumed more?</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-bubble f2">
+          <div class="flow-bubble-icon">🔬</div>
+          <div class="flow-bubble-label">Ch. 2 Trials</div>
+        </div>
+        <div class="flow-node-label">Handling vs naïveté mechanism?</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-bubble f3">
+          <div class="flow-bubble-icon">🏠</div>
+          <div class="flow-bubble-label">Ch. 3 Shelter</div>
+        </div>
+        <div class="flow-node-label">Displacement ↑ exposure?</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-branch">
+        <div class="flow-branch-arrow">
+          <span>→</span>
+          <div class="flow-node">
+            <div class="flow-bubble outcome-a" style="width:80px;height:80px;">
+              <div class="flow-bubble-icon" style="font-size:1.2rem;">⚔️</div>
+              <div class="flow-bubble-label">Antagonistic</div>
+            </div>
+            <div class="flow-node-label" style="font-size:0.65rem;">Bass suppresses non-native crayfish</div>
+          </div>
+        </div>
+        <div class="flow-branch-arrow">
+          <span>→</span>
+          <div class="flow-node">
+            <div class="flow-bubble outcome-b" style="width:80px;height:80px;">
+              <div class="flow-bubble-icon" style="font-size:1.2rem;">🔥</div>
+              <div class="flow-bubble-label">Meltdown</div>
+            </div>
+            <div class="flow-node-label" style="font-size:0.65rem;">Invaders facilitate each other; natives decline</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OUTCOMES MATRIX -->
+  <div class="outcomes-section">
+    <div class="section-label">Anticipated Outcome Scenarios</div>
+    <div class="outcome-matrix">
+      <div class="matrix-header">
+        <div>Scenario</div>
+        <div>Empirical Pattern Expected</div>
+        <div>Invasion Pathway Indicated</div>
+      </div>
+      <div class="matrix-row">
+        <div class="scenario">Bass consumes Ringed &gt; Signal<br><small style="opacity:0.6">Ch. 1 + Ch. 2</small></div>
+        <div class="implication">Positive electivity for Ringed Crayfish; shorter handling time; Ringed consumed first in trials</div>
+        <div class="implication"><span class="outcome-tag tag-suppression">Antagonistic</span><br>Bass suppresses non-native invader</div>
+      </div>
+      <div class="matrix-row">
+        <div class="scenario">Signal exposed via displacement<br><small style="opacity:0.6">Ch. 3</small></div>
+        <div class="implication">Ringed dominates shelters → Signal exposed → Signal consumed more under predator cue</div>
+        <div class="implication"><span class="outcome-tag tag-meltdown">Invasional Meltdown</span><br>Invader–invader facilitation harms native</div>
+      </div>
+      <div class="matrix-row">
+        <div class="scenario">Signal consumed despite lower availability<br><small style="opacity:0.6">NPH test</small></div>
+        <div class="implication">Positive electivity for Signal; reduced antipredator behavior; longer exposure time in trials</div>
+        <div class="implication"><span class="outcome-tag tag-resistance">Naïve Prey</span><br>Behavioral naïveté drives native vulnerability</div>
+      </div>
+      <div class="matrix-row">
+        <div class="scenario">No species preference detected<br><small style="opacity:0.6">Null result</small></div>
+        <div class="implication">Electivity near zero; no behavioral asymmetry; equal handling times</div>
+        <div class="implication"><span class="outcome-tag tag-resistance">Biotic Resistance</span><br>Bass limits both invaders equally</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Alkinani · Oregon State University · Fisheries &amp; Wildlife · Advisor: Ivan Arismendi · Winter 2026</footer>
+
+</div>
+
+<script>
+const hypData = {
+  erh: {
+    name: 'Enemy Release Hypothesis',
+    abbr: 'ERH',
+    col1Title: 'Core Prediction',
+    col1: [
+      'Invaders freed from specialist enemies grow faster and spread more widely',
+      'Reduced parasite richness in introduced range → improved competitive ability',
+      'Released species may occupy riskier habitats → higher encounter rates with other predators',
+      'ERH may be strongest under high-resource conditions (Blumenthal 2006)'
+    ],
+    col2Title: 'Your Dissertation Test',
+    col2: [
+      'Ch. 1: If bass electropositive for Ringed Crayfish, it may still consume them — testing whether ERH operates or is overridden',
+      'Ch. 2: Reduced parasite load in Ringed Crayfish examined as potential covariate',
+      'Antagonistic invader–invader dynamics would weaken ERH for Ringed Crayfish',
+      'Signal Crayfish enemy release from bass less relevant since bass is the novel predator'
+    ]
+  },
+  nph: {
+    name: 'Naïve Prey Hypothesis',
+    abbr: 'NPH',
+    col1Title: 'Core Prediction',
+    col1: [
+      'Native prey lack evolutionary history with novel introduced predators',
+      'Results in reduced shelter use, delayed escape responses, higher mortality',
+      'Not about failing to detect predators — but about insufficient behavioral response intensity',
+      'Well documented: island prey, freshwater natives vs introduced predatory fish'
+    ],
+    col2Title: 'Your Dissertation Test',
+    col2: [
+      'Ch. 2: Equal density trials — does Signal spend more time exposed? Is attack latency by bass shorter for Signal?',
+      'Ch. 3: Does Signal lose shelter contests → increased exposure under bass predator cue?',
+      'Key metric: proportional exposure time and refuge occupancy across species',
+      'Inference via behavioral exposure — not predator recognition failure directly'
+    ]
+  },
+  imh: {
+    name: 'Invasional Meltdown Hypothesis',
+    abbr: 'IMH',
+    col1Title: 'Core Prediction',
+    col1: [
+      'Positive interactions among invaders amplify establishment and ecosystem impact',
+      'Co-invaders modify habitat or prey availability for each other',
+      'Documented: non-native plants alter soils → facilitate more non-natives',
+      'In rivers: non-native prey subsidizes non-native predator populations above native baseline'
+    ],
+    col2Title: 'Your Dissertation Test',
+    col2: [
+      'Ch. 1: If Ringed Crayfish dominate bass diets, bass populations may exceed density sustainable on native prey alone',
+      'Ch. 3: Ringed displacing Signal into exposed habitats = indirect facilitation of native predation (IMH pathway)',
+      'Elevated bass density → increased pressure on juvenile salmonids = broader meltdown cascade',
+      'Key contrast: if bass suppresses Ringed, antagonistic pathway replaces meltdown'
+    ]
+  }
+};
+
+let activeHyp = null;
+
+function toggleHyp(key) {
+  const panel = document.getElementById('hyp-detail');
+  const cards = document.querySelectorAll('.hyp-card');
+  cards.forEach(c => c.classList.remove('active'));
+
+  if (activeHyp === key) {
+    panel.classList.remove('visible');
+    activeHyp = null;
+    return;
+  }
+
+  activeHyp = key;
+  const d = hypData[key];
+  const card = document.querySelector('.hyp-card.' + key);
+  card.classList.add('active');
+
+  const col1Items = d.col1.map(i => `<li>${i}</li>`).join('');
+  const col2Items = d.col2.map(i => `<li>${i}</li>`).join('');
+
+  panel.innerHTML = `
+    <div class="detail-header">
+      <div class="detail-hyp-name">${d.name}</div>
+      <div class="detail-hyp-abbr">${d.abbr}</div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-col">
+        <div class="detail-col-title">${d.col1Title}</div>
+        <ul>${col1Items}</ul>
+      </div>
+      <div class="detail-col">
+        <div class="detail-col-title">${d.col2Title}</div>
+        <ul>${col2Items}</ul>
+      </div>
+    </div>
+  `;
+  panel.classList.remove('visible');
+  void panel.offsetWidth; // force reflow for animation
+  panel.classList.add('visible');
+}
+</script>
+</body>
+</html>
